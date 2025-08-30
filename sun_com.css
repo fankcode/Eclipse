@@ -1,0 +1,136 @@
+/* === Corps de la page === */
+body {
+    background: #000;              /* Fond noir → simule l’espace */
+    overflow: hidden;              /* Empêche les éléments animés de déborder (ex : la Lune qui se déplace) */
+    margin: 0;                     /* Supprime la marge par défaut du navigateur */
+    height: 100vh;                 /* Hauteur = toute la fenêtre visible */
+    display: flex;                 /* Active Flexbox */
+    align-items: center;           /* Centre verticalement le contenu */
+    justify-content: center;       /* Centre horizontalement le contenu */
+}
+
+/* === Soleil (cercle lumineux central) === */
+.sun {
+    background: #fff;              /* Couleur de base blanche → cœur du soleil */
+    border-radius: 50%;            /* Forme parfaitement ronde */
+    
+    /* Ombres internes et externes pour donner l’effet solaire brillant */
+    box-shadow: 
+        inset 0 0 90px rgba(251, 172, 19, 0.4),     /* Lueur interne orangée */
+        0 0 50px 10px rgba(251, 172, 19, 0.5),      /* Halo orangé diffus */
+        0 0 120px 20px rgba(255, 255, 255, 0.6),    /* Halo blanc large */
+        0 0 20px 10px rgba(255, 255, 255, 0.9);     /* Éclat intense proche */
+    
+    height: 200px;                 /* Taille du soleil (diamètre) */
+    width: 200px;
+    position: absolute;            /* Position libre par rapport au body */
+    top: 50%; left: 50%;           /* Placement au centre de la page */
+    transform: translate(-50%, -50%); /* Décale pour centrer parfaitement */
+    z-index: 0;                    /* Placé derrière les autres éléments */
+    
+    /* Animation d’apparition du soleil */
+    animation: sunAppear 2s ease-in forwards;
+}
+
+/* === Animation d’apparition du soleil === */
+@keyframes sunAppear {
+    0% { 
+        opacity: 0; 
+        transform: translate(-50%, -50%) scale(0.8); /* Soleil petit et invisible au départ */
+    }
+    100% { 
+        opacity: 1; 
+        transform: translate(-50%, -50%) scale(1); /* Soleil prend sa taille normale en apparaissant */
+    }
+}
+
+/* === Lune (cercle sombre qui passe devant le soleil → éclipse) === */
+.moon {
+    background: #111;              /* Gris très foncé → contraste avec le soleil */
+    border-radius: 50%;            /* Forme ronde */
+    
+    /* Ombres internes qui simulent les reflets solaires sur la surface de la lune */
+    box-shadow: 
+        inset -5px 0 20px rgba(251, 172, 19, 0.6),  /* Éclat orangé côté droit */
+        inset 0 0 10px rgba(255, 255, 255, 0.7);    /* Reflet blanc subtil */
+    
+    height: 195px;                 /* Taille légèrement plus petite que le soleil */
+    width: 195px;                  /* (⚠️ petit bug : tu avais mis "195pX", il faut "px") */
+    
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%); /* Centrée par défaut */
+    
+    /* Animation qui déplace la lune pour simuler l’éclipse */
+    animation: eclipse 20s infinite ease-in-out forwards;
+    z-index: 2;                    /* Devant le soleil */
+}
+
+/* === Animation d’éclipse (lune qui traverse le soleil) === */
+@keyframes eclipse {
+    0%   { transform: translate(-50%, -50%) translateX(0); }       /* Départ : lune au centre */
+    100% { transform: translate(-50%, -50%) translateX(-100px); }  /* Arrivée : lune déplacée vers la gauche */
+}
+
+/* === Couronne solaire (halo énergétique autour du soleil) === */
+.corona {
+    background: transparent;       /* Fond transparent, tout est basé sur l’ombre */
+    border-radius: 50%;            /* Forme ovale arrondie */
+    
+    /* Effets lumineux pour simuler la couronne solaire */
+    box-shadow: 
+        0 0 40px 20px white,                 /* Halo blanc interne */
+        0 0 60px 30px rgba(251, 172, 19, 0.5); /* Halo orangé externe */
+    
+    height: 80px;                  /* Plus haut que large → forme elliptique */
+    width: 40px;
+    
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(calc(-50% + 90px), -50%); 
+    /* Décalée sur la droite du soleil → représente une "flamme" solaire */
+    
+    z-index: 3;                    /* Devant tout, même la lune */
+    
+    /* Animation pulsante de la couronne */
+    animation: coronaPulse 2s infinite ease-in-out forwards;
+}
+
+/* === Animation de pulsation de la couronne solaire === */
+@keyframes coronaPulse {
+    0%   { box-shadow: 0 0 40px 20px white, 0 0 60px 30px rgba(251, 172, 19, 0.5); }
+    50%  { box-shadow: 0 0 60px 30px white, 0 0 80px 40px rgba(251, 172, 19, 0.8); } /* Halo s’intensifie */
+    100% { box-shadow: 0 0 40px 20px white, 0 0 60px 30px rgba(251, 172, 19, 0.5); } /* Retour état initial */
+}
+
+/* === Rayons solaires additionnels autour de la couronne === */
+.corona:before, 
+.corona:after {
+    content: "";                    /* Pseudo-éléments utilisés comme rayons lumineux */
+    position: absolute;
+    background: linear-gradient(
+        to right, 
+        rgba(0, 0, 0, 0) 0%,        /* Transparent au début */
+        white 50%,                  /* Blanc lumineux au milieu */
+        rgba(0, 0, 0, 0) 100%       /* Transparent à la fin */
+    );
+    height: 3px;                    /* Très fin → rayon lumineux */
+    opacity: 0.3;                   /* Légèrement translucide */
+}
+
+/* Premier rayon solaire (diagonal) */
+.corona:before {
+    left: -110px; 
+    top: 45px;
+    width: 300px;                   /* Longueur du rayon */
+    transform: rotate(40deg);       /* Inclinaison du rayon */
+}
+
+/* Deuxième rayon solaire (plus long et plus transparent) */
+.corona:after {
+    left: -225px;
+    top: 40px;
+    width: 500px;                   /* Rayon plus long */
+    opacity: 0.2;                   /* Encore plus subtil */
+    transform: rotate(-80deg);      /* Orientation différente */
+}
